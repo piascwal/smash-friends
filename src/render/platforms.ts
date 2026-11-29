@@ -3,7 +3,7 @@
 import type { Platform } from '../sim/stage/platforms';
 import type { Material, PlatformLook, Theme } from '../sim/stage/types';
 import { castle, house, hull, metal, neon, speaker, wood } from './art/built';
-import { concrete, log } from './art/logs';
+import { barrel, concrete, log } from './art/logs';
 import { basalt, earth, ice, rock, sand } from './art/natural';
 import { RES, seeded, type PaintContext } from './art/paint';
 import { awning, branch, cloud, girder, mushroom, plank } from './art/thin';
@@ -35,6 +35,7 @@ const LOOKS: Record<PlatformLook, LookSpec> = {
   cloud: { paint: cloud, pad: [20, 30, 20] },
   girder: { paint: girder, pad: [6, 6, 6] },
   mushroom: { paint: mushroom, pad: [12, 30, 80] },
+  barrel: { paint: barrel, pad: [10, 12, 6] },
 };
 
 const SOLID_BY_MATERIAL: Record<Material, PlatformLook> = {

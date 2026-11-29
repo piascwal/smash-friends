@@ -99,3 +99,51 @@ export function concrete(c: PaintContext): void {
   rounded(g, -2, -3, w + 4, 8, 4);
   g.fill();
 }
+
+/** Tonneaux debout côte à côte : douelles bombées, cerclages de fer, couvercle. */
+export function barrel(c: PaintContext): void {
+  const { g, w, h, t } = c;
+  const n = Math.max(1, Math.round(w / 60));
+  const bw = w / n;
+  for (let i = 0; i < n; i++) {
+    const x = i * bw;
+    const bulge = bw * 0.08;
+    g.beginPath();
+    g.moveTo(x + bulge, 6);
+    g.quadraticCurveTo(x - bulge, h / 2, x + bulge, h);
+    g.lineTo(x + bw - bulge, h);
+    g.quadraticCurveTo(x + bw + bulge, h / 2, x + bw - bulge, 6);
+    g.closePath();
+    g.fillStyle = hgrad(g, x, x + bw, [
+      [0, shade(t.side, 0.55)],
+      [0.35, shade(t.side, 1.2)],
+      [1, shade(t.side, 0.5)],
+    ]);
+    g.fill();
+    g.save();
+    g.clip();
+    g.strokeStyle = shade(t.shade, 1.2, 0.45);
+    g.lineWidth = 1.5;
+    for (let k = 1; k < 5; k++) {
+      g.beginPath();
+      g.moveTo(x + (bw * k) / 5, 0);
+      g.quadraticCurveTo(x + (bw * k) / 5 + (k - 2.5) * 2, h / 2, x + (bw * k) / 5, h);
+      g.stroke();
+    }
+    for (const y of [h * 0.2, h * 0.8]) {
+      g.fillStyle = vgrad(g, y - 4, y + 4, [
+        [0, '#9aa0a8'],
+        [1, '#3a3e44'],
+      ]);
+      g.fillRect(x - 4, y - 4, bw + 8, 8);
+    }
+    g.restore();
+    g.fillStyle = shade(t.top, 0.9);
+    g.beginPath();
+    g.ellipse(x + bw / 2, 6, bw / 2 - bulge, 7, 0, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#3a3e44';
+    g.lineWidth = 3;
+    g.stroke();
+  }
+}

@@ -157,3 +157,32 @@ describe('champignon-trampoline', () => {
     expect(bounced).toBe(true);
   });
 });
+
+describe('rafale en avançant (clavier : on court dès qu’on pousse)', () => {
+  for (const period of [6, 8, 12]) {
+    it(`tapoter A toutes les ${period} images en courant : coups enchaînés, on avance, pas de smash ni de ruée`, () => {
+      const { m, f } = setup();
+      f.facing = 1;
+      for (let i = 0; i < 20; i++) m.step([input(1, 0)]); // on court déjà
+      const x0 = f.x;
+      let punching = 0;
+      for (let i = 0; i < 120; i++) {
+        m.step([input(1, 0, i % period < 3 ? BUTTONS.attack : 0)]);
+        const id = f.move?.def.id ?? '';
+        expect(id).not.toBe('dash');
+        expect(f.move?.charging ?? false).toBe(false);
+        if (id.startsWith('jab')) punching++;
+      }
+      expect(punching).toBeGreaterThan(80);
+      expect(f.x - x0).toBeGreaterThan(300);
+    });
+  }
+
+  it('en courant, A tenu : smash avant chargé', () => {
+    const { m, f } = setup();
+    for (let i = 0; i < 20; i++) m.step([input(1, 0)]);
+    for (let i = 0; i < 20; i++) m.step([input(1, 0, BUTTONS.attack)]);
+    expect(f.move?.def.id).toBe('fsmash');
+    expect(f.move?.charging).toBe(true);
+  });
+});

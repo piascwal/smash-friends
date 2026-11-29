@@ -43,7 +43,8 @@ export type PlatformLook =
   | 'log'
   | 'concrete'
   | 'speaker'
-  | 'mushroom';
+  | 'mushroom'
+  | 'barrel';
 
 /** Décor sans collision, dessiné derrière (ou devant) les combattants. */
 export interface SceneryDef {
