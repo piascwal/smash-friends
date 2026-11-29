@@ -12,7 +12,15 @@ import { useItem, wantsItem } from './items';
 import { Mover } from './movement';
 import { profileFor, type Profile } from './profile';
 import { ledgeOption, recover, survivalDI } from './recovery';
-import { hasProjectile, offstage, pickTarget, roomAhead, threatened, vulnerable } from './senses';
+import {
+  hasProjectile,
+  jumpableGap,
+  offstage,
+  pickTarget,
+  roomAhead,
+  threatened,
+  vulnerable,
+} from './senses';
 
 type Intent = 'approach' | 'wait' | 'retreat' | 'zone' | 'jumpIn' | 'edgeguard' | 'item';
 
@@ -48,6 +56,8 @@ export class CpuBrain implements Brain {
   private bestDist = Infinity;
   private stuckSince = 0;
   private ledgeWait = 0;
+  /** Traversée volontaire d'un trou en cours : le réflexe de retour sur le stage attend la fin du saut. */
+  private crossingUntil = 0;
 
   constructor(
     readonly level: number,
@@ -71,7 +81,7 @@ export class CpuBrain implements Brain {
     const special = this.special(m, f);
     if (special) return special;
     if (this.queue.length) return this.queue.shift()!;
-    if (BUSY.has(f.state) || f.hitstun > 0 || f.state === 'shield') return NEUTRAL;
+    if (BUSY.has(f.state) || f.state === 'hitstun' || f.state === 'shield') return NEUTRAL;
     this.target = pickTarget(m, f, this.target);
     const t = this.target;
     if (!t) return this.mover.to(m, f, 0, 40);
@@ -93,7 +103,7 @@ export class CpuBrain implements Brain {
     if (f.state === 'ledge') return this.onLedge(f);
     if ((f.state === 'tumble' || f.state === 'hitstun') && this.nearGround(m, f))
       return this.rng.chance(this.p.tech) ? ctrl(this.rng.int(-1, 1), 0, ['shield']) : NEUTRAL;
-    if (offstage(m, f)) {
+    if (offstage(m, f) && (m.frame > this.crossingUntil || f.hitstun > 0)) {
       this.queue = [];
       return recover(m, f, this.rng, this.p.recovery);
     }
@@ -161,12 +171,7 @@ export class CpuBrain implements Brain {
     const range = 26 * f.size + t.width / 2;
     switch (this.intent) {
       case 'approach':
-        if (this.otherPlatform(f, t) || this.blocked(m, f, t))
-          return this.burst(climb(Math.sign(t.x - f.x) || 1));
-        if (this.belowOnSolid(f, t)) return this.arrive(m, f, t, this.dropPoint(f, t));
-        if (t.cy > f.cy + 80 && f.platform && !f.platform.solid)
-          return this.burst([ctrl(), ctrl(0, 1), ctrl(0, 1)]);
-        return this.arrive(m, f, t, t.x - side * range);
+        return this.approach(m, f, t, t.x - side * range);
       case 'jumpIn':
         if (Math.abs(t.x - f.x) < 260 && Math.abs(t.cy - f.cy) < 90 && f.grounded) {
           this.intent = 'wait';
@@ -203,6 +208,12 @@ export class CpuBrain implements Brain {
     return t.platform !== null && t.platform.solid && !t.platform.covers(f.x) && edge < 70 && adx < 420;
   }
 
+  /** La cible est au-delà d'un trou : on saute vers la plateforme suivante, de proche en proche. */
+  private crossToward(m: Match, f: Fighter, t: Fighter): boolean {
+    if (!f.platform || t.platform === f.platform || f.platform.covers(t.x)) return false;
+    return jumpableGap(m, f, Math.sign(t.x - f.x));
+  }
+
   /** On ne se rapproche plus de la cible depuis longtemps (obstacle, trou) : on tente un saut. */
   private blocked(m: Match, f: Fighter, t: Fighter): boolean {
     const d = Math.hypot(t.x - f.x, t.y - f.y);
@@ -227,6 +238,20 @@ export class CpuBrain implements Brain {
     const p = f.platform!;
     const right = Math.abs(p.x + p.w - t.x) < Math.abs(p.x - t.x);
     return right ? p.x + p.w + 60 : p.x - 60;
+  }
+
+  /** Rejoindre la cible : sauter un trou, monter, descendre par un bord, ou marcher jusqu'à portée. */
+  private approach(m: Match, f: Fighter, t: Fighter, x: number): Controls {
+    if (this.crossToward(m, f, t)) {
+      this.crossingUntil = m.frame + 50;
+      return this.burst(climb(Math.sign(t.x - f.x), 1));
+    }
+    if (this.otherPlatform(f, t) || this.blocked(m, f, t))
+      return this.burst(climb(Math.sign(t.x - f.x) || 1));
+    if (this.belowOnSolid(f, t)) return this.arrive(m, f, t, this.dropPoint(f, t));
+    if (t.cy > f.cy + 80 && f.platform && !f.platform.solid)
+      return this.burst([ctrl(), ctrl(0, 1), ctrl(0, 1)]);
+    return this.arrive(m, f, t, x);
   }
 
   /** Aller à un point puis se tourner vers la cible. */

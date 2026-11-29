@@ -82,3 +82,16 @@ export function nearestGround(m: Match, f: Fighter): { x: number; y: number; p: 
 
 /** Le personnage lance-t-il un projectile avec son spécial neutre ? */
 export const hasProjectile = (f: Fighter): boolean => !!f.moves.nspecial.projectile;
+
+/** Au bord de sa plateforme, une autre plateforme est-elle à portée de saut dans cette direction ? */
+export function jumpableGap(m: Match, f: Fighter, dir: number): boolean {
+  const p = f.platform;
+  if (!f.grounded || !p) return false;
+  const edge = dir > 0 ? p.x + p.w : p.x;
+  if (Math.abs(edge - f.x) > 80) return false;
+  return m.stage.platforms.some((q) => {
+    if (q === p) return false;
+    const gap = dir > 0 ? q.x - edge : edge - (q.x + q.w);
+    return gap > -20 && gap < 320 && q.y > f.y - 260 && q.y < f.y + 250;
+  });
+}

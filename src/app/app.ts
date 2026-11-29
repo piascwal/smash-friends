@@ -47,9 +47,14 @@ export class App {
   }
 
   private loop(now: number): void {
-    this.input.poll((a, from) => this.nav(a, from));
-    this.screen?.frame?.(now);
+    // l'image suivante est demandée d'abord : une erreur ponctuelle ne fige jamais le jeu
     requestAnimationFrame((t) => this.loop(t));
+    try {
+      this.input.poll((a, from) => this.nav(a, from));
+      this.screen?.frame?.(now);
+    } catch (e) {
+      console.error(e);
+    }
   }
 
   private nav(a: NavAction, from: string): void {

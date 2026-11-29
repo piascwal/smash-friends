@@ -9,7 +9,7 @@ import { tryAirAttack, trySpecial } from './actions';
 import { onHurtLanding } from './damage';
 import { startAirdodge } from './defense';
 import type { Fighter } from './fighter';
-import { land } from './physics';
+import { land, leaveGround } from './physics';
 
 /** Dérive horizontale en l'air (multipliée pendant certains coups). */
 export function airDrift(f: Fighter, control = 1): void {
@@ -71,6 +71,15 @@ function aerialLandingLag(f: Fighter): number {
   return f.ctl.since('shield') <= PHYSICS.lCancelWindow ? Math.ceil(lag / 2) : lag;
 }
 
+/** Trampoline (champignon) : on repart en l'air, d'autant plus haut qu'on tombait vite. */
+function bounceOff(f: Fighter, w: World, power: number, fall: number): void {
+  leaveGround(f);
+  f.vy = -Math.max(power, Math.min(power * 1.4, fall + 6));
+  f.setState('air');
+  f.jumpsLeft = f.stats.airJumps;
+  w.emit({ type: 'jump', who: f.slot, x: f.x, y: f.y, air: true });
+}
+
 export function onLand(f: Fighter, w: World, p: Platform): void {
   const speed = f.vy + f.kby;
   const s = f.state;
@@ -81,6 +90,7 @@ export function onLand(f: Fighter, w: World, p: Platform): void {
   }
   land(f, p);
   w.emit({ type: 'land', who: f.slot, x: f.x, y: f.y, hard: speed > 10 });
+  if (p.def.bounce && s !== 'move') return bounceOff(f, w, p.def.bounce, speed);
   if (s === 'move' && f.move) {
     const def = f.move.def;
     if (def.kind === 'air') return f.setState('landing', aerialLandingLag(f));

@@ -18,6 +18,8 @@ export interface PlatformDef {
   move?: { dx: number; dy: number; period: number; phase?: number };
   /** Ce que la plateforme représente (dessin) ; absent : déduit de la matière du stage. */
   look?: PlatformLook;
+  /** Trampoline : on rebondit en atterrissant dessus, à cette vitesse (px/image). */
+  bounce?: number;
 }
 
 /** Ce que représente une plateforme : le rendu la dessine en conséquence. */
@@ -37,7 +39,11 @@ export type PlatformLook =
   | 'branch'
   | 'awning'
   | 'cloud'
-  | 'girder';
+  | 'girder'
+  | 'log'
+  | 'concrete'
+  | 'speaker'
+  | 'mushroom';
 
 /** Décor sans collision, dessiné derrière (ou devant) les combattants. */
 export interface SceneryDef {
