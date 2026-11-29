@@ -36,6 +36,8 @@ export function knockOut(f: Fighter, w: World, side: BlastSide, timed: boolean):
   f.respawnTimer = RESPAWN.delay;
   f.vx = f.vy = f.kbx = f.kby = 0;
   f.hitlag = 0;
+  f.hitstun = 0;
+  f.frozen = 0;
   f.pendingLaunch = null;
   f.lastHitBy = -1;
 }

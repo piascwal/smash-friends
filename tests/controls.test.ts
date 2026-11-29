@@ -117,13 +117,13 @@ describe('avancer en frappant', () => {
 });
 
 describe('structures des stages', () => {
-  it('on ne traverse pas un pilier en marchant', () => {
-    const m = makeMatch([player(0, 'jbg'), player(1, 'mat')], { items: 'off', stageId: 'chateau' });
+  it('on ne traverse pas le filet du padel en marchant', () => {
+    const m = makeMatch([player(0, 'jbg'), player(1, 'mat')], { items: 'off', stageId: 'padel' });
     skipCountdown(m);
     const f = m.fighter(0)!;
     for (let i = 0; i < 180; i++) m.step([input(1, 0)]);
-    // la tour centrale va de -70 à 70 : on reste à sa gauche
-    expect(f.x).toBeLessThan(-60);
+    // le filet va de -10 à 10 : on reste à sa gauche
+    expect(f.x).toBeLessThan(-20);
   });
 });
 
@@ -140,5 +140,20 @@ describe('dangers des stages', () => {
     }
     expect(burned).toBe(true);
     expect(f.y).toBeLessThan(200);
+  });
+});
+
+describe('champignon-trampoline', () => {
+  it('on rebondit en atterrissant dessus', () => {
+    const m = makeMatch([player(0, 'jbg'), player(1, 'mat')], { items: 'off', stageId: 'foret' });
+    skipCountdown(m);
+    const f = m.fighter(0)!;
+    Object.assign(f, { x: -595, y: -150, grounded: false, platform: null, state: 'air', vy: 4 });
+    let bounced = false;
+    for (let i = 0; i < 40; i++) {
+      m.step([input()]);
+      if (f.vy < -15) bounced = true;
+    }
+    expect(bounced).toBe(true);
   });
 });

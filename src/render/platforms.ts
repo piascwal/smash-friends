@@ -1,35 +1,40 @@
-/* Les plateformes, dessinées en pixel art selon ce qu'elles représentent (terre herbeuse, toit,
-   château, ponton, carlingue, branche, auvent, nuage…), préparées une fois puis agrandies sans lissage. */
+/* Les plateformes, dessinées en haute définition selon ce qu'elles représentent (terre herbeuse, toit,
+   château, ponton, carlingue, branche, auvent, nuage, champignon…), préparées une fois. */
 import type { Platform } from '../sim/stage/platforms';
 import type { Material, PlatformLook, Theme } from '../sim/stage/types';
-import { castle, hull, house, metal, neon, wood } from './art/built-looks';
-import { basalt, earth, ice, rock, sand, type LookContext } from './art/ground-looks';
-import { PX, PixelCanvas } from './art/pixels';
-import { awning, branch, cloud, girder, plank } from './art/thin-looks';
+import { castle, house, hull, metal, neon, speaker, wood } from './art/built';
+import { concrete, log } from './art/logs';
+import { basalt, earth, ice, rock, sand } from './art/natural';
+import { RES, seeded, type PaintContext } from './art/paint';
+import { awning, branch, cloud, girder, mushroom, plank } from './art/thin';
 
 interface LookSpec {
-  paint: (ctx: LookContext) => void;
-  /** Débords en gros pixels : côtés, dessus, dessous. */
+  paint: (c: PaintContext) => void;
+  /** Débords en unités du monde : côtés, dessus, dessous. */
   pad: [number, number, number];
 }
 
 const LOOKS: Record<PlatformLook, LookSpec> = {
-  earth: { paint: earth, pad: [2, 3, 10] },
-  rock: { paint: rock, pad: [1, 2, 2] },
-  basalt: { paint: basalt, pad: [1, 2, 2] },
-  sand: { paint: sand, pad: [1, 2, 2] },
-  ice: { paint: ice, pad: [1, 2, 8] },
-  house: { paint: house, pad: [5, 1, 1] },
-  castle: { paint: castle, pad: [1, 4, 1] },
-  wood: { paint: wood, pad: [1, 1, 1] },
-  metal: { paint: metal, pad: [1, 1, 1] },
-  neon: { paint: neon, pad: [1, 1, 1] },
-  hull: { paint: hull, pad: [16, 2, 2] },
-  plank: { paint: plank, pad: [1, 1, 5] },
-  branch: { paint: branch, pad: [3, 5, 4] },
-  awning: { paint: awning, pad: [1, 1, 4] },
-  cloud: { paint: cloud, pad: [3, 6, 4] },
-  girder: { paint: girder, pad: [1, 1, 1] },
+  earth: { paint: earth, pad: [16, 20, 100] },
+  rock: { paint: rock, pad: [12, 12, 30] },
+  basalt: { paint: basalt, pad: [16, 12, 30] },
+  sand: { paint: sand, pad: [12, 10, 30] },
+  ice: { paint: ice, pad: [10, 10, 50] },
+  log: { paint: log, pad: [10, 12, 10] },
+  concrete: { paint: concrete, pad: [8, 8, 6] },
+  house: { paint: house, pad: [30, 10, 6] },
+  castle: { paint: castle, pad: [6, 24, 6] },
+  wood: { paint: wood, pad: [6, 6, 6] },
+  metal: { paint: metal, pad: [6, 6, 6] },
+  neon: { paint: neon, pad: [20, 20, 20] },
+  hull: { paint: hull, pad: [80, 10, 10] },
+  speaker: { paint: speaker, pad: [6, 6, 6] },
+  plank: { paint: plank, pad: [6, 6, 34] },
+  branch: { paint: branch, pad: [16, 20, 20] },
+  awning: { paint: awning, pad: [6, 6, 30] },
+  cloud: { paint: cloud, pad: [20, 30, 20] },
+  girder: { paint: girder, pad: [6, 6, 6] },
+  mushroom: { paint: mushroom, pad: [12, 30, 80] },
 };
 
 const SOLID_BY_MATERIAL: Record<Material, PlatformLook> = {
@@ -55,21 +60,40 @@ const THIN_BY_MATERIAL: Record<Material, PlatformLook> = {
 export const lookOfPlatform = (p: Platform, t: Theme): PlatformLook =>
   p.def.look ?? (p.solid ? SOLID_BY_MATERIAL : THIN_BY_MATERIAL)[t.material];
 
-const cache = new WeakMap<Platform, PixelCanvas>();
+interface Art {
+  canvas: HTMLCanvasElement;
+  pad: [number, number, number];
+}
 
-function platformArt(p: Platform, t: Theme): PixelCanvas {
+const cache = new WeakMap<Platform, Art>();
+
+function platformArt(p: Platform, t: Theme): Art {
   let art = cache.get(p);
   if (art) return art;
   const spec = LOOKS[lookOfPlatform(p, t)];
-  const [padX, padTop, padBottom] = spec.pad;
-  art = new PixelCanvas(Math.ceil(p.w / PX), Math.max(2, Math.ceil(p.h / PX)), padX, padTop, padBottom);
-  spec.paint({ c: art, t, island: p.solid && (p.def.shape ?? 'island') === 'island' });
+  const [px, top, bottom] = spec.pad;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil((p.w + px * 2) * RES);
+  canvas.height = Math.ceil((p.h + top + bottom) * RES);
+  const g = canvas.getContext('2d')!;
+  g.scale(RES, RES);
+  g.translate(px, top);
+  // ombre portée douce sous la plateforme
+  g.save();
+  g.shadowColor = 'rgba(0,0,0,0.45)';
+  g.shadowBlur = 18;
+  g.shadowOffsetY = 10;
+  const island = p.solid && (p.def.shape ?? 'island') === 'island';
+  spec.paint({ g, w: p.w, h: p.h, t, rnd: seeded(p.def.x * 3 + p.def.y * 7 + p.w), island });
+  g.restore();
+  art = { canvas, pad: spec.pad };
   cache.set(p, art);
   return art;
 }
 
 export function drawPlatforms(ctx: CanvasRenderingContext2D, platforms: readonly Platform[], t: Theme): void {
-  ctx.imageSmoothingEnabled = false;
-  for (const p of platforms) platformArt(p, t).draw(ctx, p.x, p.y);
-  ctx.imageSmoothingEnabled = true;
+  for (const p of platforms) {
+    const { canvas, pad } = platformArt(p, t);
+    ctx.drawImage(canvas, p.x - pad[0], p.y - pad[1], p.w + pad[0] * 2, p.h + pad[1] + pad[2]);
+  }
 }
