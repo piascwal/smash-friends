@@ -182,7 +182,7 @@ export const STRUCTURE_STAGES: readonly StageDef[] = [
     platforms: [
       ground(-440, 880, 130),
       { ...block(-160, -95, 320, 95), look: 'wood' },
-      { ...block(-420, -110, 110, 110, true), look: 'log' },
+      { ...block(-420, -110, 110, 110, true), look: 'barrel' },
       thin(-420, -240, 170),
       thin(250, -220, 170),
       { ...thin(-90, -400, 180, { dx: 140, dy: 0, period: 520 }), look: 'girder' },

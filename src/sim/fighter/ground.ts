@@ -12,7 +12,7 @@ const JUMPSQUAT = 4;
 const DASH_FRAMES = 11;
 
 /** Actions possibles depuis un état au sol libre. Renvoie true si une action a démarré. */
-export function tryGroundActions(f: Fighter, w: World, running = false): boolean {
+export function tryGroundActions(f: Fighter, w: World): boolean {
   const c = f.ctl;
   if (c.pressed('jump')) {
     c.consume('jump');
@@ -33,7 +33,7 @@ export function tryGroundActions(f: Fighter, w: World, running = false): boolean
     return true;
   }
   if (trySpecial(f, w)) return true;
-  if (tryGroundAttack(f, w, running)) return true;
+  if (tryGroundAttack(f, w)) return true;
   if (f.tapJump && c.tapUp()) {
     f.setState('jumpsquat', JUMPSQUAT);
     return true;
@@ -123,8 +123,7 @@ export function updateGround(f: Fighter, w: World): void {
     if (f.ctl.cur.y < 0.5) f.setState('idle');
     return;
   }
-  const running = s === 'run' || s === 'dash';
-  if (tryGroundActions(f, w, running)) return;
+  if (tryGroundActions(f, w)) return;
   if (s === 'idle') updateIdle(f, w);
   else if (s === 'walk') updateWalk(f, w);
   else if (s === 'dash') updateDash(f, w);

@@ -74,8 +74,9 @@ export function startSmash(f: Fighter, w: World, x: number, y: number, tiltFallb
   if (tiltFallback && f.move) f.move.tilt = TILT[d];
 }
 
-/** Attaques au sol : smash (direction + A), jab, attaque en course. */
-export function tryGroundAttack(f: Fighter, w: World, running: boolean): boolean {
+/** Attaques au sol : smash (direction + A tenu), coup de poing (A, ou direction + A bref). En course
+    aussi : on peut avancer en mitraillant A. */
+export function tryGroundAttack(f: Fighter, w: World): boolean {
   const c = f.ctl;
   if (f.item && tryItemUse(f, w)) return true;
   const cs = c.cstick();
@@ -86,9 +87,8 @@ export function tryGroundAttack(f: Fighter, w: World, running: boolean): boolean
   if (!c.pressed('attack')) return false;
   c.consume('attack');
   const { x, y } = c.cur;
-  if (running) startMove(f, w, 'dash');
   // priorité au smash : direction + A prépare le smash ; relâché tout de suite, c'est un coup rapide
-  else if (strongStick(x, y)) startSmash(f, w, x, y, true);
+  if (strongStick(x, y)) startSmash(f, w, x, y, true);
   else {
     startMove(f, w, 'jab1');
     // le stick poussé juste après A compte encore pour un smash

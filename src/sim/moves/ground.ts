@@ -31,6 +31,8 @@ export const jab3: MoveDef = {
   pose: 'kick_light',
   total: 28,
   hitboxes: [hb(5, 7, 44, -50, 22, 5, 361, 35, 90)],
+  // on peut repartir sur un nouveau coup de poing : la rafale continue tant qu'on tapote A
+  next: { id: 'jab1', from: 8, to: 26 },
   walk: true,
   sfx: 'medium',
 };

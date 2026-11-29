@@ -79,7 +79,9 @@ function moveDrift(f: Fighter, w: World): void {
       (s) => s.vx !== undefined && s.frame <= m.frame && m.frame < s.frame + 3,
     );
     const forward = f.ctl.cur.x * f.facing;
-    if (def.walk && forward > 0.3)
+    // on avance pendant les coups rapides, et pendant l'instant où l'on décide entre coup rapide et smash
+    const deciding = !!m.tilt && m.charge === 0 && !m.chargeDone;
+    if ((def.walk || deciding) && forward > 0.3)
       f.vx = approach(f.vx, f.facing * f.stats.walk * 1.4 * Math.min(1, forward), 0.8);
     else if (!lunging) applyFriction(f, w);
     return;
