@@ -95,8 +95,7 @@ export function drawPose(
   }
   ctx.scale(opt.sx ?? 1, sy);
   const left = lying ? -w / 2 : -spec.ax * w;
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
+  crispWhenEnlarged(ctx, w / s.img.naturalWidth);
   const color = opt.flash ? '#ffffff' : opt.tint;
   ctx.drawImage(color ? silhouette(s, color) : s.img, left, -h, w, h);
   if (opt.overlay) {
@@ -105,4 +104,15 @@ export function drawPose(
   }
   ctx.restore();
   return true;
+}
+
+/**
+ * Lissage selon l'échelle à l'écran (`k` : taille dessinée / taille de l'image, fois la transformation en cours) :
+ * une image réduite est lissée (sinon elle crénèle), une image agrandie reste nette, au plus proche voisin
+ * (les sprites de la banque sont du vrai pixel art).
+ */
+export function crispWhenEnlarged(ctx: CanvasRenderingContext2D, k: number): void {
+  const t = ctx.getTransform();
+  ctx.imageSmoothingEnabled = k * Math.hypot(t.a, t.b) < 1;
+  ctx.imageSmoothingQuality = 'high';
 }
