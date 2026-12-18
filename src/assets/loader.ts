@@ -94,7 +94,9 @@ export function loadCharacter(id: string): Promise<CharacterAssets> {
   return p;
 }
 
-export const loadProp = (id: string): Promise<HTMLImageElement> => loadImage(`${BASE}/props/${id}/image.png`);
+/** Objet de décor : en WebP sans perte dans la banque récente, en PNG dans les plus anciennes. */
+export const loadProp = (id: string): Promise<HTMLImageElement> =>
+  loadImage(`${BASE}/props/${id}/image.webp`).catch(() => loadImage(`${BASE}/props/${id}/image.png`));
 
 /** Image de projectile d'un personnage (pose « pj_ » de la banque), si elle existe. */
 export async function loadProjectileImage(charId: string, pose: string): Promise<HTMLImageElement | null> {
