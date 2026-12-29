@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STAGES } from '../src/sim/stage/stages';
-import { ROSTER } from '../src/sim/roster/characters';
+import { validChar } from '../src/net/protocol';
+import { ROSTER, fighterDef } from '../src/sim/roster/characters';
 import { makeMatch, player, skipCountdown } from './helpers';
 
 function sane(n: number): boolean {
@@ -55,5 +56,15 @@ describe('classement', () => {
     for (let i = 0; i < 60 * 60 * 6 && m.phase !== 'gameover'; i++) m.step([]);
     const places = m.ranking().map((r) => r.place);
     expect(places).toEqual([1, 2, 3]);
+  });
+});
+
+describe('roster', () => {
+  it('chaque personnage livré par la banque a sa fiche de combat', () => {
+    // sans fiche, un personnage se battrait avec les coups du premier et serait remplacé en réseau
+    for (const id of ['toto', 'jbm', 'mar-1']) {
+      expect(fighterDef(id).id).toBe(id);
+      expect(validChar(id)).toBe(id);
+    }
   });
 });

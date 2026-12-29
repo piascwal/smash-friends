@@ -184,6 +184,20 @@ export const ROSTER: readonly FighterDef[] = [
       dspecial: S.flurry('sp_hockey_fight'),
     },
   },
+  {
+    id: 'toto',
+    style: 'chain',
+    archetype: 'Enchaîneur',
+    stats: st(MOYEN, { weight: 108, run: 7.8, size: 1.08 }),
+    specials: {
+      nspecial: S.chargePunch('super', 'sp_palm_strike'),
+      sspecial: S.dash('sp_dash_punch', { speed: 15 }),
+      uspecial: S.rising('uppercut'),
+      dspecial: S.flurry('punch_light'),
+      dspecial_air: S.slamAir('sp_flip_kick'),
+    },
+    dashPose: 'sp_dash_punch',
+  },
 ];
 
 export const fighterDef = (id: string): FighterDef => ROSTER.find((d) => d.id === id) ?? ROSTER[0]!;

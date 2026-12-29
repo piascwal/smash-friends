@@ -50,6 +50,7 @@ export const POSE_SPECS: Record<string, PoseSpec> = {
   sp_burst: P(1.05, 0.5, ['super', 'win', 'idle']),
   sp_ball_kick: P(1, 0.42, ['punch_heavy', 'idle']),
   sp_nonchalant: P(1, 0.42, ['punch_heavy', 'idle']),
+  sp_flip_kick: P(1, 0.42, ['jump_kick', 'kick_heavy', 'idle']),
   sp_slapshot: P(0.9, 0.38, ['punch_heavy', 'idle']),
   sp_body_check: P(0.9, 0.42, ['punch_heavy', 'idle']),
   sp_hockey_fight: P(1, 0.42, ['punch_light', 'idle']),

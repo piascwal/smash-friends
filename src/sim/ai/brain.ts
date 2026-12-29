@@ -36,6 +36,9 @@ const BUSY = new Set([
   'tech',
 ]);
 
+/** Durée d'une traversée (images) : double saut complet et retombée de l'autre côté. */
+const CROSSING = 80;
+
 export class CpuBrain implements Brain {
   private readonly p: Profile;
   private readonly rng: Rng;
@@ -58,6 +61,7 @@ export class CpuBrain implements Brain {
   private ledgeWait = 0;
   /** Traversée volontaire d'un trou en cours : le réflexe de retour sur le stage attend la fin du saut. */
   private crossingUntil = 0;
+  private crossingDir = 0;
 
   constructor(
     readonly level: number,
@@ -103,7 +107,10 @@ export class CpuBrain implements Brain {
     if (f.state === 'ledge') return this.onLedge(f);
     if ((f.state === 'tumble' || f.state === 'hitstun') && this.nearGround(m, f))
       return this.rng.chance(this.p.tech) ? ctrl(this.rng.int(-1, 1), 0, ['shield']) : NEUTRAL;
-    if (offstage(m, f) && (m.frame > this.crossingUntil || f.hitstun > 0)) {
+    if (offstage(m, f)) {
+      // on va au bout du saut : renoncer juste avant l'autre bord ramènerait sans fin au point de départ
+      if (m.frame <= this.crossingUntil && f.hitstun <= 0)
+        return this.queue.shift() ?? ctrl(this.crossingDir);
       this.queue = [];
       return recover(m, f, this.rng, this.p.recovery);
     }
@@ -243,8 +250,9 @@ export class CpuBrain implements Brain {
   /** Rejoindre la cible : sauter un trou, monter, descendre par un bord, ou marcher jusqu'à portée. */
   private approach(m: Match, f: Fighter, t: Fighter, x: number): Controls {
     if (this.crossToward(m, f, t)) {
-      this.crossingUntil = m.frame + 50;
-      return this.burst(climb(Math.sign(t.x - f.x), 1));
+      this.crossingDir = Math.sign(t.x - f.x);
+      this.crossingUntil = m.frame + CROSSING;
+      return this.burst(climb(this.crossingDir, 1));
     }
     if (this.otherPlatform(f, t) || this.blocked(m, f, t))
       return this.burst(climb(Math.sign(t.x - f.x) || 1));
