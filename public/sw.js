@@ -1,5 +1,7 @@
 /* Service worker : le jeu marche hors ligne une fois ouvert (les images déjà vues restent en cache).
-   Stratégie : on sert le cache tout de suite et on le rafraîchit en arrière-plan. */
+   Stratégie : on sert le cache tout de suite et on le rafraîchit en arrière-plan ; la page et les fiches
+   (.json : liste des personnages, réglages) viennent d'abord du réseau, sinon un personnage ajouté à la
+   banque n'apparaîtrait qu'à la deuxième ouverture du jeu. */
 const CACHE = 'smash-friends-v1';
 const SHELL = [
   './',
@@ -40,6 +42,20 @@ self.addEventListener('fetch', (e) => {
           return res;
         })
         .catch(() => caches.match('./index.html')),
+    );
+    return;
+  }
+  // les fiches : le réseau d'abord (sans le cache du navigateur), la copie gardée hors ligne
+  if (new URL(req.url).pathname.endsWith('.json')) {
+    e.respondWith(
+      caches.open(CACHE).then((c) =>
+        fetch(req, { cache: 'no-cache' })
+          .then((res) => {
+            if (res.ok) c.put(req, res.clone());
+            return res;
+          })
+          .catch(async () => (await c.match(req)) ?? Response.error()),
+      ),
     );
     return;
   }

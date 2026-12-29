@@ -5,7 +5,7 @@ l'adversaire jusqu'à pouvoir l'**éjecter** hors de l'écran d'un **smash** bie
 (humains ou IA de niveau 1 à 9), chacun pour soi ou en équipes (2 contre 1, 2 contre 2…), aux vies ou au
 temps, avec ou sans objets ; un mode entraînement pour tester chaque personnage.
 
-Les 14 personnages viennent de la [banque de sprites](https://github.com/piascwal/sprite-bank) (le look
+Les 15 personnages viennent de la [banque de sprites](https://github.com/piascwal/sprite-bank) (le look
 « combat » en pied, celui de Fighting Friends). L'application est publiée sur GitHub Pages, en plein écran,
 et s'installe comme une application sur Android (PWA, menu du navigateur : « Installer »).
 

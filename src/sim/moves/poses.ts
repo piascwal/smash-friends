@@ -53,6 +53,7 @@ export const POSES_SPECIALES = [
   'sp_spin_kick',
   'sp_ball_kick',
   'sp_nonchalant',
+  'sp_flip_kick',
 ] as const;
 
 export type PoseCommune = (typeof POSES_COMMUNES)[number];
